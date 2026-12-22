@@ -1,22 +1,23 @@
-"""One-line entry: the Christmas tree's complaint.
+"""One-line entry: the Christmas tree's complaint, revised.
 
-The program holds exactly one complaint line, checks it against the
-bounty rules before writing anything, and then writes that line, with
-no trailing newline, to entry.txt inside MAKEFUN_OUTPUT_DIR (falling
-back to /output when the variable is unset or empty).
+This program stores a single complaint line spoken by a tired tree,
+checks that line against every bounty rule before touching the disk,
+and then writes it exactly as stored -- no trailing newline -- into
+entry.txt inside MAKEFUN_OUTPUT_DIR, or /output when that variable is
+unset or empty.
 
-Validation is deliberately strict so a malformed edit fails loudly
-instead of silently producing a bad entry: the line must be a string
-of 1 to 200 characters, occupy a single line, use only printable
-ASCII, carry no leading, trailing, or doubled spaces, start with a
-capital letter, end with a period, contain exactly one semicolon,
-and mention Christmas by name.
+The checks are strict on purpose: a careless edit should fail loudly
+here rather than ship a malformed entry. The line must run 1 to 200
+characters, stay on one line, use printable ASCII only, carry no
+leading, trailing, or doubled spaces, open with a capital letter,
+close with its only period, hold exactly one semicolon, name
+Christmas, and run between 8 and 40 words.
 """
 
 import os
 import sys
 
-LINE = "You promised the star would be straight by Christmas; I have been leaning left for three weeks to make it look that way."
+LINE = "I leaned left three weeks holding your star straight, ornaments still and lights on all night; Christmas morning, the cat gets breakfast and I get photographed."
 
 MIN_LENGTH = 1
 MAX_LENGTH = 200
@@ -30,7 +31,7 @@ MAX_WORDS = 40
 
 
 def collect_errors(text):
-    """Return a list of rule violations found in text (empty if valid)."""
+    """Return every rule the text breaks, as a list of messages."""
     errors = []
     if not isinstance(text, str):
         errors.append("entry must be a string")
@@ -58,6 +59,8 @@ def collect_errors(text):
         errors.append("entry must end with a period")
     if text.count(";") != REQUIRED_SEMICOLONS:
         errors.append("entry must contain exactly one semicolon")
+    if " ;" in text or "; " not in text:
+        errors.append("semicolon must hug the word before it and take one space after")
     if REQUIRED_WORD not in text:
         errors.append("entry must mention Christmas")
     if text.count(".") != REQUIRED_PERIODS:
@@ -69,18 +72,18 @@ def collect_errors(text):
 
 
 def validate(text):
-    """Return True when text satisfies every entry rule."""
+    """Return True only when the text breaks no rule at all."""
     return collect_errors(text) == []
 
 
 def output_path():
-    """Resolve where entry.txt belongs for this run."""
+    """Resolve the entry.txt location for this run."""
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
     return os.path.join(out_dir, "entry.txt")
 
 
 def write_entry(path, text):
-    """Write text to path exactly, creating the parent directory."""
+    """Write text to path byte for byte, creating the parent folder."""
     parent = os.path.dirname(path)
     if parent:
         os.makedirs(parent, exist_ok=True)
