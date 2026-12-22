@@ -23,6 +23,10 @@ def validate(text):
         return False
     if not text.endswith("."):
         return False
+    if text.count(";") != 1:
+        return False
+    if "Christmas" not in text:
+        return False
     return True
 
 
