@@ -66,7 +66,7 @@ def find_problems(text):
     if ";" in text and "; " not in text:
         problems.append("one space must follow the semicolon")
     if "Christmas" not in text:
-        problems.append("the line has to mention Christmas")
+        problems.append("the line has to mention Christmas by name")
     words = text.split(" ") if text else []
     if len(words) < FEWEST_WORDS or len(words) > MOST_WORDS:
         problems.append(
